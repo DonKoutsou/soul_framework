@@ -1007,7 +1007,7 @@ func AtackEnviroment() -> void:
 	var lookingCell = mapData.GetCell(LookingMapPos)
 	if (lookingCell != null):
 		if (lookingCell.HasData("Breakable")):
-			if (Fight.GetPlayer().CurrentWeapon.TwoHanded):
+			if (Fight.GetPlayer().CurrentWeapon.WeaponType == Fight_Animation_Modifier.WeaponType.TWO_HANDED):
 				AudioManager.Instance.PlaySound(AudioManager.Sound.BREAK_WOOD, 0, 0.5)
 				CurrentWorld.RemoveFrom(LevelMultimesh.LevelMultimeshTypes.BREAKABLES, [LookingMapPos])
 				var Particle = CurrentWorld.BarrelBreakParticles.instantiate() as SubEmmiterParticle3D
