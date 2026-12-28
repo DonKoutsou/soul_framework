@@ -4,5 +4,3 @@ shader_type spatial;
 #define TRIPLANAR
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-

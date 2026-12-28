@@ -42,69 +42,69 @@ float bayer4x4(ivec2 pos)
 }
 
 mat4 rotation_x(float a) {
-    float c = cos(a);
-    float s = sin(a);
+	float c = cos(a);
+	float s = sin(a);
 
-    return mat4(
-        vec4(1.0, 0.0, 0.0, 0.0),
-        vec4(0.0, c,   s,   0.0),
-        vec4(0.0, -s,  c,   0.0),
-        vec4(0.0, 0.0, 0.0, 1.0)
-    );
+	return mat4(
+		vec4(1.0, 0.0, 0.0, 0.0),
+		vec4(0.0, c,   s,   0.0),
+		vec4(0.0, -s,  c,   0.0),
+		vec4(0.0, 0.0, 0.0, 1.0)
+	);
 }
 
 mat4 rotation_y(float a) {
-    float c = cos(a);
-    float s = sin(a);
+	float c = cos(a);
+	float s = sin(a);
 
-    return mat4(
-        vec4(c,   0.0, -s,  0.0),
-        vec4(0.0, 1.0, 0.0, 0.0),
-        vec4(s,   0.0, c,   0.0),
-        vec4(0.0, 0.0, 0.0, 1.0)
-    );
+	return mat4(
+		vec4(c,   0.0, -s,  0.0),
+		vec4(0.0, 1.0, 0.0, 0.0),
+		vec4(s,   0.0, c,   0.0),
+		vec4(0.0, 0.0, 0.0, 1.0)
+	);
 }
 
 mat4 rotation_z(float a) {
-    float c = cos(a);
-    float s = sin(a);
+	float c = cos(a);
+	float s = sin(a);
 
-    return mat4(
-        vec4(c,   s,   0.0, 0.0),
-        vec4(-s,  c,   0.0, 0.0),
-        vec4(0.0, 0.0, 1.0, 0.0),
-        vec4(0.0, 0.0, 0.0, 1.0)
-    );
+	return mat4(
+		vec4(c,   s,   0.0, 0.0),
+		vec4(-s,  c,   0.0, 0.0),
+		vec4(0.0, 0.0, 1.0, 0.0),
+		vec4(0.0, 0.0, 0.0, 1.0)
+	);
 }
 
 mat4 translation_matrix(vec3 pos) {
-    return mat4(
-        vec4(1.0, 0.0, 0.0, 0.0),
-        vec4(0.0, 1.0, 0.0, 0.0),
-        vec4(0.0, 0.0, 1.0, 0.0),
-        vec4(pos, 1.0)
-    );
+	return mat4(
+		vec4(1.0, 0.0, 0.0, 0.0),
+		vec4(0.0, 1.0, 0.0, 0.0),
+		vec4(0.0, 0.0, 1.0, 0.0),
+		vec4(pos, 1.0)
+	);
 }
 
 vec4 snap_to_position(vec4 clip_pos)
 {
 	 // Perspective divide -> NDC
-    vec3 ndc = clip_pos.xyz / clip_pos.w;
+	vec3 ndc = clip_pos.xyz / clip_pos.w;
 
-    vec2 snap_resolution =
-        floor(vec2(RESOLUTION) * (1.0 - JITTER));
+	vec2 snap_resolution =
+		floor(vec2(RESOLUTION) * (1.0 - JITTER));
 
-    // NDC [-1,1] -> Screen [0,1]
-    vec2 screen = ndc.xy * 0.5 + 0.5;
+	// NDC [-1,1] -> Screen [0,1]
+	vec2 screen = ndc.xy * 0.5 + 0.5;
 
-    // Snap to pixel grid
-    screen = floor(screen * snap_resolution) / snap_resolution;
+	// Snap to pixel grid
+	screen = floor(screen * snap_resolution) / snap_resolution;
 
-    // Screen [0,1] -> NDC [-1,1]
-    ndc.xy = screen * 2.0 - 1.0;
+	// Screen [0,1] -> NDC [-1,1]
+	ndc.xy = screen * 2.0 - 1.0;
 
-    // Back to clip space
-    return vec4(ndc * clip_pos.w, clip_pos.w);
+	// Back to clip space
+	return vec4(ndc * clip_pos.w, clip_pos.w);
 }
 
 void vertex(){
@@ -113,9 +113,9 @@ void vertex(){
 	
 	if(INSTANCE_CUSTOM.w==2.0){
 		mat4 rot_mat =
-		    rotation_y(instanceRot.y) *
-		    rotation_x(instanceRot.x) *
-		    rotation_z(instanceRot.z);
+			rotation_y(instanceRot.y) *
+			rotation_x(instanceRot.x) *
+			rotation_z(instanceRot.z);
 		
 		mat4 tr = translation_matrix(instancePos) * rot_mat;
 		my_model_matrix[1] = tr * vec4(0,1,0,1);
@@ -123,9 +123,9 @@ void vertex(){
 	}
 	
 	//mat4 rot_mat =
-	    //rotation_y(instanceRot.y) *
-	    //rotation_x(instanceRot.x) *
-	    //rotation_z(instanceRot.z);
+		//rotation_y(instanceRot.y) *
+		//rotation_x(instanceRot.x) *
+		//rotation_z(instanceRot.z);
 		//
 	//my_model_matrix *= rot_mat;
 
@@ -145,11 +145,11 @@ void vertex(){
 	clip.y = dot(VERTEX - INV_VIEW_MATRIX[3].xyz,cross(my_model_matrix[3].xyz - INV_VIEW_MATRIX[3].xyz,my_model_matrix[0].xyz - INV_VIEW_MATRIX[3].xyz));
 	
 	vec4 clip_pos =
-        PROJECTION_MATRIX *
-        VIEW_MATRIX *
-        vec4(VERTEX, 1.0);
+		PROJECTION_MATRIX *
+		VIEW_MATRIX *
+		vec4(VERTEX, 1.0);
 
-    POSITION = snap_to_position(clip_pos);
+	POSITION = snap_to_position(clip_pos);
 
 }
 

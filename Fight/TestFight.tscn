@@ -12,6 +12,11 @@ script = ExtResource("2_pplfv")
 en = ExtResource("3_k532x")
 pl = ExtResource("4_ytvtf")
 
+[node name="SubViewport" parent="SubViewportContainer" parent_id_path=PackedInt32Array(77677127) index="0" unique_id=77097765]
+size = Vector2i(794, 596)
+size_2d_override = Vector2i(640, 480)
+size_2d_override_stretch = true
+
 [node name="Node" type="Node" parent="." index="3" unique_id=268161118]
 script = ExtResource("5_tf1eg")
 

@@ -8,5 +8,3 @@ shader_type spatial;
 #define DIST_FADE
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-

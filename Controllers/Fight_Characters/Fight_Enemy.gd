@@ -286,6 +286,8 @@ func GetCharacterActions() -> Callable:
 			ActionList.append(Taunt)
 			ActionWeights.append(1)
 		#return DoNothing
+	if (ActionList.size() == 1):
+		return ActionList[0]
 		
 	return ActionList[monsterR.RandWeighted(ActionWeights)]
 

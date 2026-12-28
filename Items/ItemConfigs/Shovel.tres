@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://l1yv1ffimeej" path="res://Engine/Items/Effects/ItemEffect.gd" id="1_cyca3"]
 [ext_resource type="ArrayMesh" uid="uid://c1lhyd5f67lw1" path="res://Engine/Assets/Weapons/Shovel.res" id="2_4pard"]
 [ext_resource type="Script" uid="uid://wjryc5t7vwtw" path="res://Engine/Items/KeyItem.gd" id="3_3jej2"]
+[ext_resource type="Material" uid="uid://b1ry1knj2sytg" path="res://Shaders/MapMaterials/WeaponMat.tres" id="3_4pard"]
 
 [resource]
 script = ExtResource("3_3jej2")
@@ -11,4 +12,5 @@ Type = 7
 ItemName = "Shovel"
 Value = -1
 Model = ExtResource("2_4pard")
+ModelMat = ExtResource("3_4pard")
 metadata/_custom_type_script = "uid://dnwn8l0kfkmcy"

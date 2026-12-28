@@ -7,5 +7,3 @@ shader_type spatial;
 #define CULLDISABLED
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-

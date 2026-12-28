@@ -2,7 +2,9 @@ shader_type sky;
 
 render_mode use_half_res_pass;
 
-uniform sampler2D source_panorama : filter_linear, source_color, hint_default_black;
+
+uniform sampler2D cloud_noise : filter_linear_mipmap;
+uniform float noise_texture_scale : hint_range(0.0, 1.0, 0.01) = 0.25;
 uniform bool add_clouds = true;
 uniform bool clouds_below = false;
 uniform float cloud_scale : hint_range(0.0, 1.0, 0.01) = 0.25;
@@ -14,12 +16,38 @@ uniform float cloud_alpha : hint_range(0.0, 10.0, 0.01) = 8.0;
 uniform float sky_tint : hint_range(0.0, 1.0, 0.001) = 0.5;
 uniform float height_offset : hint_range(0.0, 1.0, 0.001) = 0.2;
 uniform float sky_contribution : hint_range(0.0, 1.0, 0.1) = 0.5;
+uniform int dither_size : hint_range(1, 10) = 1;
 
 const mat2 m = mat2(vec2( 1.6, 1.2), vec2(-1.2, 1.6));
 
 vec2 hash( vec2 p ) {
 	p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
 	return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
+}
+
+float bayer4x4(ivec2 pos)
+{
+	const float matrix[16] = {
+		 0.0,  8.0,  2.0, 10.0,
+		12.0,  4.0, 14.0,  6.0,
+		 3.0, 11.0,  1.0,  9.0,
+		15.0,  7.0, 13.0,  5.0
+	};
+
+	ivec2 scaled = pos / dither_size;
+
+	int index =
+		(scaled.y % 4) * 4 +
+		(scaled.x % 4);
+
+	return matrix[index] / 16.0;
+}
+
+float noise2(vec2 p) {
+	return texture(
+		cloud_noise,
+		p * noise_texture_scale
+	).r * 2.0 - 1.0;
 }
 
 float noise( in vec2 p ) {
@@ -37,8 +65,8 @@ float noise( in vec2 p ) {
 
 float fbm(vec2 n) {
 	float total = 0.0, amplitude = 0.1;
-	for (int i = 0; i < 7; i++) {
-		total += noise(n) * amplitude;
+	for (int i = 0; i < 3; i++) {
+		total += noise2(n) * amplitude;
 		n = m * n;
 		amplitude *= 0.4;
 	}
@@ -46,10 +74,10 @@ float fbm(vec2 n) {
 }
 
 void sky() {
-	COLOR = texture(source_panorama, SKY_COORDS).rgb;
+	COLOR = vec3(0.0);
 	if(AT_CUBEMAP_PASS){
 		COLOR *= sky_contribution;
-    }else if(add_clouds){
+	}else if(add_clouds){
 		vec3 normal = normalize(EYEDIR);
 		vec3 plane_intersect = normal / (normal.y + height_offset);
 		
@@ -69,8 +97,8 @@ void sky() {
 		uv *= cloud_scale;
 		uv -= q - time;
 		float weight = 0.8;
-		for(int i = 0; i < 8; i++){
-			r += abs(weight*noise( uv ));
+		for(int i = 0; i < 4; i++){
+			r += abs(weight*noise2( uv ));
 			uv = m*uv + time;
 			weight *= 0.7;
 		}
@@ -81,8 +109,8 @@ void sky() {
 		uv *= cloud_scale;
 		uv -= q - time;
 		weight = 0.7;
-		for(int i = 0; i < 8; i++){
-			f += weight*noise( uv );
+		for(int i = 0; i < 4; i++){
+			f += weight*noise2( uv );
 			uv = m*uv + time;
 			weight *= 0.6;
 		}
@@ -96,8 +124,8 @@ void sky() {
 		uv *= cloud_scale * 2.0;
 		uv -= q - time;
 		weight = 0.4;
-		for(int i = 0; i < 7; i++){
-			c += weight*noise( uv );
+		for(int i = 0; i < 3; i++){
+			c += weight*noise2( uv );
 			uv = m*uv + time;
 			weight *= 0.6;
 		}
@@ -109,8 +137,8 @@ void sky() {
 		uv *= cloud_scale * 3.0;
 		uv -= q - time;
 		weight = 0.4;
-		for (int i = 0; i < 7; i++){
-			c1 += abs(weight*noise( uv ));
+		for (int i = 0; i < 3; i++){
+			c1 += abs(weight*noise2( uv ));
 			uv = m*uv + time;
 			weight *= 0.6;
 		}
@@ -126,8 +154,16 @@ void sky() {
 		}
 		
 		f = cloud_cover + cloud_alpha * f * r;
+		float cloudAlpha = f + c;
 		
-		vec3 result = mix(skycolour, clamp(sky_tint * skycolour + cloudcolour, 0.0, 1.0), clamp(f + c, 0.0, 1.0) * horizon_fall_off);
+		ivec2 pixel_pos = ivec2(FRAGCOORD.xy);
+		float threshold = bayer4x4(pixel_pos);
+		
+		vec3 result = skycolour;
+		// Dithered transparency
+		if (cloudAlpha > threshold && cloudAlpha > 0.0) {
+			result = mix(skycolour, clamp(sky_tint * skycolour + cloudcolour, 0.0, 1.0), clamp(cloudAlpha, 0.0, 1.0) * horizon_fall_off);
+		}
 		
 		// Convert the color to black and white.
 		COLOR = vec3((result.r + result.g + result.b) / 3.0);

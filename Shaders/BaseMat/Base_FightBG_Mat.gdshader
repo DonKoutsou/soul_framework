@@ -6,5 +6,3 @@ shader_type spatial;
 #define CLOUD
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-

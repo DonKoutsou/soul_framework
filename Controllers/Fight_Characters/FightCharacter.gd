@@ -345,7 +345,7 @@ func OnAtackPerformed(Direction : AtackSide) -> void:
 		
 		ControllingCharacter.BuffNextAtackSpeed(-SpeedBuffBefore)
 		ControllingCharacter.DamageBuff -= DamageBuffBefore
-		AtackPerformed.emit(Direction, ChargePower)
+		AtackPerformed.emit(Direction, GetAttackPower())
 
 	else: if (IsRetaliating()):
 		var SpeedBuffBefore = ControllingCharacter.SpeedBuff
@@ -353,12 +353,15 @@ func OnAtackPerformed(Direction : AtackSide) -> void:
 		
 		ControllingCharacter.BuffNextAtackSpeed(-SpeedBuffBefore)
 		ControllingCharacter.DamageBuff -= DamageBuffBefore
-		AtackPerformed.emit(Direction, ChargePower)
+		AtackPerformed.emit(Direction, GetAttackPower())
 	#else:
 		#print("{0} - Could not perform atack, current state = {1}".format([GetFightName(),CharacterState.keys()[CurrentState]]))
 		
 	ChargePower = 0
 
+func GetAttackPower() -> float:
+	var inverseSpeed = 1.5 - CurrentWeapon.Speed
+	return ChargePower * inverseSpeed
 #----------------------------------------------------
 func UpdateState(NewState : CharacterState) -> void:
 	CurrentState = NewState
@@ -450,7 +453,7 @@ func Recoil(Dir : AtackSide = AtackSide.MIDDLE, HitConnected : bool = false, Mag
 		SkeletonModif.Recoil = GetRecoil(Dir) * max(0.5, Magnitude)
 		
 		if (IsAttacking()):
-			if (ChargePower > Magnitude):
+			if (GetAttackPower() > Magnitude):
 				return
 	
 	#if (Magnitude < 0.5):

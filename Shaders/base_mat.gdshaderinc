@@ -448,19 +448,19 @@ vec4 colormap(float x, vec2 uv) {
 
 #ifdef COLATLAS
 vec2 atlas_increment(vec2 pos, int step) {
-    int width = int(texture_count.x);
-    int height = int(texture_count.y);
-    int total = width * height;
+	int width = int(texture_count.x);
+	int height = int(texture_count.y);
+	int total = width * height;
 
-    int index = (int(pos.y) - 1) * width + (int(pos.x) - 1);
+	int index = (int(pos.y) - 1) * width + (int(pos.x) - 1);
 
-    // Increment by any amount and wrap
-    index = (index + step) % total;
+	// Increment by any amount and wrap
+	index = (index + step) % total;
 
-    int x = (index % width) + 1;
-    int y = (index / width) + 1;
+	int x = (index % width) + 1;
+	int y = (index / width) + 1;
 
-    return vec2(float(x), float(y));
+	return vec2(float(x), float(y));
 }
 #endif
 
@@ -510,22 +510,22 @@ vec4 triplanar_texture_array(
 vec4 snap_to_position(vec4 clip_pos)
 {
 	 // Perspective divide -> NDC
-    vec3 ndc = clip_pos.xyz / clip_pos.w;
+	vec3 ndc = clip_pos.xyz / clip_pos.w;
 
-    vec2 snap_resolution =
-        floor(vec2(RESOLUTION) * (1.0 - JITTER));
+	vec2 snap_resolution =
+		floor(vec2(RESOLUTION) * (1.0 - JITTER));
 
-    // NDC [-1,1] -> Screen [0,1]
-    vec2 screen = ndc.xy * 0.5 + 0.5;
+	// NDC [-1,1] -> Screen [0,1]
+	vec2 screen = ndc.xy * 0.5 + 0.5;
 
-    // Snap to pixel grid
-    screen = floor(screen * snap_resolution) / snap_resolution;
+	// Snap to pixel grid
+	screen = floor(screen * snap_resolution) / snap_resolution;
 
-    // Screen [0,1] -> NDC [-1,1]
-    ndc.xy = screen * 2.0 - 1.0;
+	// Screen [0,1] -> NDC [-1,1]
+	ndc.xy = screen * 2.0 - 1.0;
 
-    // Back to clip space
-    return vec4(ndc * clip_pos.w, clip_pos.w);
+	// Back to clip space
+	return vec4(ndc * clip_pos.w, clip_pos.w);
 }
 
 #endif
@@ -848,13 +848,13 @@ void fragment() {
 	
 	#ifdef CAUSTICS
 	if (world_pos.y < WATER_LEVEL)
-    {
-        vec2 cuv = world_pos.xz * caustics_scale +TIME * caustics_scroll;
+	{
+		vec2 cuv = world_pos.xz * caustics_scale +TIME * caustics_scroll;
 
-        float caustics = texture(caustics_tex, cuv).r;
+		float caustics = texture(caustics_tex, cuv).r;
 
-        albedo_tex *= mix(1.0,1.0 + caustics,caustics_strength);
-    }
+		albedo_tex *= mix(1.0,1.0 + caustics,caustics_strength);
+	}
 	#endif
 	
 	ALBEDO = albedo_tex.rgb * albedo.rgb;

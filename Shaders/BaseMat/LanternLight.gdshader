@@ -21,21 +21,21 @@ uniform float TimeOffset = 0.0;
 varying float v_mask;
 
 float spike_pattern(vec2 uv) {
-    vec2 cell_uv = fract(uv * spike_density + TimeOffset * 5.0);
-    vec2 d = abs(cell_uv - 0.5);
-    float dist = length(d);
-    float mask = smoothstep(spike_width, spike_width + spike_base_width, dist) * (1.0 - tip_smoothness);
-    mask += smoothstep(0.0, spike_width + spike_base_width, dist) * tip_smoothness;
-    return mask;
+	vec2 cell_uv = fract(uv * spike_density + TimeOffset * 5.0);
+	vec2 d = abs(cell_uv - 0.5);
+	float dist = length(d);
+	float mask = smoothstep(spike_width, spike_width + spike_base_width, dist) * (1.0 - tip_smoothness);
+	mask += smoothstep(0.0, spike_width + spike_base_width, dist) * tip_smoothness;
+	return mask;
 }
 
 void vertex() {
-    v_mask = spike_pattern(UV) ;
-    VERTEX += NORMAL * spike_height * (grow_out ? (UV.y - v_mask) : -v_mask);
+	v_mask = spike_pattern(UV) ;
+	VERTEX += NORMAL * spike_height * (grow_out ? (UV.y - v_mask) : -v_mask);
 }
 
 void fragment() {
-    ALBEDO = mix(base_color, spike_color, v_mask);
+	ALBEDO = mix(base_color, spike_color, v_mask);
 	if (UV.y < 0.2)
 	{
 		ALPHA = 0.0;

@@ -2,11 +2,31 @@
 
 [ext_resource type="Shader" uid="uid://bprxemk4mno0f" path="res://Engine/Shaders/PP/Sky.gdshader" id="1_0clue"]
 
+[sub_resource type="Gradient" id="Gradient_xsefq"]
+offsets = PackedFloat32Array(0.40266666, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_hgk0m"]
+noise_type = 3
+frequency = 0.0028
+fractal_type = 2
+fractal_octaves = 8
+fractal_lacunarity = 2.5
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_a1twx"]
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_hgk0m")
+color_ramp = SubResource("Gradient_xsefq")
+seamless = true
+in_3d_space = true
+seamless_blend_skirt = 0.688
+
 [resource]
 shader = ExtResource("1_0clue")
+shader_parameter/cloud_noise = SubResource("NoiseTexture2D_a1twx")
+shader_parameter/noise_texture_scale = 0.18999999575312
 shader_parameter/add_clouds = true
 shader_parameter/clouds_below = false
-shader_parameter/cloud_scale = 0.00999999977648
+shader_parameter/cloud_scale = 0.07999999821184
 shader_parameter/speed = 0.0010000000475
 shader_parameter/cloud_dark = 0.0
 shader_parameter/cloud_light = 0.999999977648
@@ -15,3 +35,4 @@ shader_parameter/cloud_alpha = 0.0
 shader_parameter/sky_tint = 0.0
 shader_parameter/height_offset = 0.0430000020425
 shader_parameter/sky_contribution = 0.0
+shader_parameter/dither_size = 2

@@ -118,7 +118,8 @@ func loadFinished() -> void:
 	LoadingFinised.emit()
 	
 func StartGenerationThread(SpawnMonsterOverride : bool = SpawnMonsters) -> void:
-	CleanMap()
+	if (!Engine.is_editor_hint()):
+		CleanMap()
 	generationThreadTaskID = WorkerThreadPool.add_task(generate_maze.bind(SpawnMonsterOverride))
 #---------------------------------------------
 func generate_maze(spawnMons : bool) -> void:
@@ -429,6 +430,7 @@ func _draw() -> void:
 #---------------------------------------------------
 ##Clears all tilemap layers in map
 func CleanMap() -> void:
+	"Print cleaning map"
 	for fl in Floors:
 		for layer : TileMapLayer in fl.GetLayers():
 			layer.clear()

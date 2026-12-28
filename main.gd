@@ -23,14 +23,14 @@ func _ready() -> void:
 	
 	InputManager.ChangeMouse(Input.MOUSE_MODE_VISIBLE)
 	
-	var part = await Helper.Instance.LoadThreaded(ParticleScene).Finished
-	var proloaderScene : AssetPreloader = part.instantiate()
-	add_child(proloaderScene)
-	
-	Helper.Instance.FakeLoading(true, true, "Preloading assets")
-	await proloaderScene.finished
-	
-	Helper.Instance.FakeLoading(false, true, "Preloading assets")
+	#var part = await Helper.Instance.LoadThreaded(ParticleScene).Finished
+	#var proloaderScene : AssetPreloader = part.instantiate()
+	#add_child(proloaderScene)
+	#
+	#Helper.Instance.FakeLoading(true, true, "Preloading assets")
+	#await proloaderScene.finished
+	#
+	#Helper.Instance.FakeLoading(false, true, "Preloading assets")
 	Menu = load(StartingMenuScene).instantiate() as StartingMenu
 	$SubViewportContainer/SubViewport.add_child(Menu)
 	Menu.StartPressed.connect(StartGame)

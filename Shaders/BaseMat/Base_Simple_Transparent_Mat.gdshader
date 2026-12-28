@@ -5,5 +5,3 @@ shader_type spatial;
 #define BILLBOARD
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-

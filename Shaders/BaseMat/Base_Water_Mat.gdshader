@@ -8,5 +8,3 @@ shader_type spatial;
 #define DEPTHEMM
 
 #include "res://Engine/Shaders/base_mat.gdshaderinc"
-
-
